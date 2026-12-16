@@ -1133,6 +1133,36 @@ input:focus {
   cursor: pointer;
 }
 
+.lbl-short,
+.founder-mobile-ratio,
+.founder-mobile-meta {
+  display: none;
+}
+
+.founder-main {
+  display: contents;
+}
+
+.founder-head {
+  order: 1;
+}
+
+.counter-box {
+  order: 2;
+}
+
+.founder-progress-wrap {
+  order: 3;
+}
+
+.founder-metrics-row {
+  order: 4;
+}
+
+.mini-thermo {
+  order: 5;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {
   .hero-stats {
@@ -1144,25 +1174,259 @@ input:focus {
 }
 
 @media (max-width: 640px) {
+  /* Ultra-compact single-row topbar */
   .topbar {
-    padding: 12px 14px;
+    flex-wrap: nowrap;
+    padding: calc(7px + env(safe-area-inset-top, 0px)) 10px 7px;
+    gap: 6px;
   }
+  .brand-pill {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    gap: 6px;
+  }
+  .mode-badge,
+  .sync-status {
+    display: none;
+  }
+  .topbar-right {
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .topbar-right .btn-sm {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  /* Tight mobile container */
   .container {
-    padding: 16px 14px 44px;
+    padding: 10px 10px calc(36px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
   }
+
+  /* Compact Hero + Thermometer (~175px total) */
   .hero-card {
-    padding: 18px 16px;
+    padding: 10px 11px;
+    border-radius: 14px;
+  }
+  .eyebrow,
+  .deadline-label,
+  .lbl-full,
+  .stat-unit-desktop,
+  #hero-remaining-unit {
+    display: none;
+  }
+  .lbl-short {
+    display: inline;
+  }
+  .hero-top {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
   }
   .hero-title {
-    font-size: 1.45rem;
+    font-size: 1rem;
+    gap: 6px;
+    line-height: 1.15;
+  }
+  .pace-badge {
+    padding: 2px 7px;
+    font-size: 0.65rem;
   }
   .deadline-box {
-    width: 100%;
-    text-align: left;
+    padding: 4px 7px;
+    border-radius: 8px;
+    text-align: right;
+    flex-shrink: 0;
   }
+  .deadline-box strong {
+    font-size: 0.74rem;
+    line-height: 1.1;
+  }
+  .deadline-sub {
+    font-size: 0.62rem;
+    line-height: 1.1;
+  }
+
+  /* 4 compact KPI columns in one single horizontal row */
   .hero-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 8px;
   }
+  .stat-tile {
+    padding: 6px 4px;
+    gap: 2px;
+    border-radius: 9px;
+    align-items: center;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 0.6rem;
+    line-height: 1.1;
+  }
+  .stat-value-row {
+    justify-content: center;
+    gap: 2px;
+  }
+  .stat-big {
+    font-size: 1.02rem;
+  }
+  .stat-muted {
+    font-size: 0.62rem;
+  }
+  .stat-sub {
+    font-size: 0.56rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .progress-block {
+    margin-bottom: 7px;
+  }
+  .progress-header,
+  .thermometer-header {
+    font-size: 0.68rem;
+    margin-bottom: 4px;
+  }
+  .progress-track {
+    height: 7px;
+  }
+  .thermometer-bar {
+    height: 8px;
+  }
+  .thermometer-marker {
+    width: 13px;
+    height: 13px;
+    border-width: 2px;
+  }
+  .thermometer-scale {
+    margin-top: 3px;
+    font-size: 0.58rem;
+  }
+
+  /* Compact section header */
+  .section-header {
+    align-items: center;
+    margin-bottom: 7px;
+    gap: 8px;
+  }
+  .section-header h2 {
+    font-size: 0.92rem;
+    margin: 0;
+  }
+  .section-header .section-sub {
+    display: none;
+  }
+  .seg-btn {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+  }
+
+  /* All 5 founders fit above the fold as sleek 62px interactive rows */
+  .founders-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .founder-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 11px;
+    border-top: 1px solid var(--border);
+    border-left: 4px solid var(--card-accent, #22c55e);
+  }
+  .founder-card:hover {
+    transform: none;
+    border-top-color: var(--border);
+    border-left-color: var(--card-accent, #22c55e);
+  }
+  .founder-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .founder-head {
+    order: initial;
+    align-items: center;
+    gap: 6px;
+  }
+  .founder-name-wrap {
+    gap: 6px;
+  }
+  .founder-name {
+    font-size: 0.88rem;
+    line-height: 1.1;
+  }
+  .founder-mobile-ratio {
+    display: inline;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-soft);
+  }
+  .founder-goal-tag,
+  .mini-progress-row,
+  .founder-metrics-row,
+  .mini-thermo,
+  .counter-caption {
+    display: none;
+  }
+  .founder-status-pill {
+    padding: 2px 6px;
+    font-size: 0.6rem;
+  }
+  .founder-mobile-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .mobile-rate-chip {
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .founder-progress-wrap {
+    order: initial;
+  }
+  .mini-track {
+    height: 5px;
+  }
+
+  /* Compact thumb-friendly - [N] + controls on right */
+  .counter-box {
+    order: initial;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  .counter-controls {
+    grid-template-columns: 32px 42px 32px;
+    gap: 4px;
+  }
+  .step-btn {
+    height: 36px;
+    font-size: 1.05rem;
+    border-radius: 8px;
+  }
+  .founder-count-input {
+    height: 36px;
+    font-size: 1.05rem !important;
+    border-radius: 8px !important;
+  }
+
+  /* Modal on mobile */
   .goal-split-row {
     grid-template-columns: 1fr;
   }

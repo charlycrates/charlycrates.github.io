@@ -173,26 +173,26 @@ function renderGlobalHero(metrics) {
   els.heroPaceBadge.style.backgroundColor = glow;
 
   els.heroDeadline.textContent = formatDateLongEs(tw.deadlineDate);
-  els.heroDaysMeta.textContent = tw.isExpired
-    ? `Plazo cerrado · ${tw.totalDays} días totales`
-    : `${tw.remainingDays} ${tw.remainingDays === 1 ? 'día restante' : 'días restantes'} · Día ${Math.max(1, tw.elapsedDays)} de ${tw.totalDays}`;
+  els.heroDaysMeta.innerHTML = tw.isExpired
+    ? `<span class="lbl-full">Plazo cerrado · ${tw.totalDays} días totales</span><span class="lbl-short">Cerrado</span>`
+    : `<span class="lbl-full">${tw.remainingDays} ${tw.remainingDays === 1 ? 'día restante' : 'días restantes'} · Día ${Math.max(1, tw.elapsedDays)} de ${tw.totalDays}</span><span class="lbl-short">${tw.remainingDays}d · Día ${Math.max(1, tw.elapsedDays)}/${tw.totalDays}</span>`;
 
   els.heroCurrent.textContent = String(g.current);
   els.heroOfGoal.textContent = `/ ${g.goal}`;
-  els.heroCompletedPct.textContent = `${formatNum(g.rawPct, 1)} % completado`;
+  els.heroCompletedPct.innerHTML = `<span class="lbl-full">${formatNum(g.rawPct, 1)} % completado</span><span class="lbl-short">${formatNum(g.rawPct, 1)} %</span>`;
 
   if (g.surplusCount > 0) {
     els.heroRemainingCount.textContent = `+${g.surplusCount}`;
     els.heroRemainingUnit.textContent = 'sobre la meta';
-    els.heroRemainingPct.textContent = '0,0 % restante · Objetivo superado';
+    els.heroRemainingPct.innerHTML = `<span class="lbl-full">0,0 % restante · Objetivo superado</span><span class="lbl-short">Superada</span>`;
   } else {
     els.heroRemainingCount.textContent = String(g.remainingCount);
     els.heroRemainingUnit.textContent = g.remainingCount === 1 ? 'miembro' : 'miembros';
-    els.heroRemainingPct.textContent = `${formatNum(g.remainingPct, 1)} % restante`;
+    els.heroRemainingPct.innerHTML = `<span class="lbl-full">${formatNum(g.remainingPct, 1)} % restante</span><span class="lbl-short">${formatNum(g.remainingPct, 1)} %</span>`;
   }
 
   els.heroActualRate.textContent = formatNum(g.actualDailyRate, 2);
-  els.heroIdealRate.textContent = `Plan ideal: ${formatNum(g.idealDailyRate, 2)} pers./día`;
+  els.heroIdealRate.innerHTML = `<span class="lbl-full">Plan ideal: ${formatNum(g.idealDailyRate, 2)} pers./día</span><span class="lbl-short">Ideal ${formatNum(g.idealDailyRate, 2)}</span>`;
 
   els.heroRequiredRate.textContent = Number.isFinite(g.requiredDailyRate)
     ? formatNum(g.requiredDailyRate, 2)
@@ -200,11 +200,11 @@ function renderGlobalHero(metrics) {
   els.heroRequiredRate.style.color = accent;
 
   if (g.isComplete) {
-    els.heroPressureHint.textContent = 'Meta alcanzada';
+    els.heroPressureHint.innerHTML = `<span class="lbl-full">Meta alcanzada</span><span class="lbl-short">Lograda</span>`;
   } else if (!Number.isFinite(g.paceRatio)) {
-    els.heroPressureHint.textContent = 'Fecha límite superada';
+    els.heroPressureHint.innerHTML = `<span class="lbl-full">Fecha límite superada</span><span class="lbl-short">Vencido</span>`;
   } else {
-    els.heroPressureHint.textContent = `Presión vs. plan ideal: ${formatNum(g.paceRatio, 2)}×`;
+    els.heroPressureHint.innerHTML = `<span class="lbl-full">Presión vs. plan ideal: ${formatNum(g.paceRatio, 2)}×</span><span class="lbl-short">${formatNum(g.paceRatio, 2)}× plan</span>`;
   }
 
   els.heroBarPct.textContent = `${formatNum(g.rawPct, 1)} %`;
@@ -235,22 +235,62 @@ function renderFounderCards(metrics) {
         f.surplusCount > 0
           ? `+${f.surplusCount} extra (0,0 % falta)`
           : `Faltan ${f.remainingCount} (${formatNum(f.remainingPct, 1)} %)`;
+      const remainingShort =
+        f.surplusCount > 0
+          ? `+${f.surplusCount} sobre meta`
+          : `Faltan ${f.remainingCount} (${Math.round(f.remainingPct)}%)`;
       const reqRateText = Number.isFinite(f.requiredDailyRate)
         ? `${formatNum(f.requiredDailyRate, 2)} /día`
         : 'Vencido';
+      const reqRateShort = Number.isFinite(f.requiredDailyRate)
+        ? `${formatNum(f.requiredDailyRate, 2)}/d`
+        : 'Venc.';
       const thermoPos = Math.max(3, Math.min(97, f.paceStatus.urgencyPct));
 
       return `
         <article class="founder-card" data-founder-id="${f.id}" style="--card-accent:${accent};--card-glow:${glow}">
-          <div class="founder-head">
-            <div>
-              <div class="founder-name-wrap">
-                ${rankHtml}
-                <h3 class="founder-name">${f.name}</h3>
+          <div class="founder-main">
+            <div class="founder-head">
+              <div>
+                <div class="founder-name-wrap">
+                  ${rankHtml}
+                  <h3 class="founder-name">${f.name}</h3>
+                  <span class="founder-mobile-ratio kpi-num">${f.current}/${f.goal}</span>
+                </div>
+                <span class="founder-goal-tag">Meta: ${f.goal} miembros</span>
               </div>
-              <span class="founder-goal-tag">Meta: ${f.goal} miembros</span>
+              <span class="founder-status-pill">${f.paceStatus.label}</span>
             </div>
-            <span class="founder-status-pill">${f.paceStatus.label}</span>
+
+            <div class="founder-mobile-meta">
+              <span>${remainingShort}</span>
+              <span class="mobile-rate-chip">${formatNum(f.actualDailyRate, 2)}→<strong style="color:${accent}">${reqRateShort}</strong></span>
+            </div>
+
+            <div class="founder-progress-wrap">
+              <div class="mini-progress-row">
+                <span>${remainingText}</span>
+                <strong class="kpi-num">${f.current}/${f.goal}</strong>
+              </div>
+              <div class="mini-track">
+                <div class="mini-fill" style="width:${Math.min(100, f.completedPct).toFixed(1)}%"></div>
+              </div>
+            </div>
+
+            <div class="founder-metrics-row">
+              <div class="mini-metric">
+                <span>Ritmo real</span>
+                <strong>${formatNum(f.actualDailyRate, 2)} /día</strong>
+              </div>
+              <div class="mini-metric mini-metric-accent">
+                <span>Necesario hoy</span>
+                <strong style="color:${accent}">${reqRateText}</strong>
+              </div>
+            </div>
+
+            <div class="mini-thermo" title="Urgencia de ritmo: ${f.paceStatus.label}">
+              <div class="mini-thermo-dot" style="left:${thermoPos}%"></div>
+            </div>
           </div>
 
           <div class="counter-box">
@@ -285,31 +325,6 @@ function renderFounderCards(metrics) {
                 aria-label="Sumar 1 a ${f.name}"
               >+</button>
             </div>
-          </div>
-
-          <div>
-            <div class="mini-progress-row">
-              <span>${remainingText}</span>
-              <strong class="kpi-num">${f.current}/${f.goal}</strong>
-            </div>
-            <div class="mini-track">
-              <div class="mini-fill" style="width:${Math.min(100, f.completedPct).toFixed(1)}%"></div>
-            </div>
-          </div>
-
-          <div class="founder-metrics-row">
-            <div class="mini-metric">
-              <span>Ritmo real</span>
-              <strong>${formatNum(f.actualDailyRate, 2)} /día</strong>
-            </div>
-            <div class="mini-metric mini-metric-accent">
-              <span>Necesario hoy</span>
-              <strong style="color:${accent}">${reqRateText}</strong>
-            </div>
-          </div>
-
-          <div class="mini-thermo" title="Urgencia de ritmo: ${f.paceStatus.label}">
-            <div class="mini-thermo-dot" style="left:${thermoPos}%"></div>
           </div>
         </article>
       `;
