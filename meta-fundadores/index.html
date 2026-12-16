@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b14" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="KPI Fundadores" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>KPI Fundadores · somosfundadores.cl</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Pantalla de acceso (bloquea vista hasta ingresar clave del equipo) -->
+    <section id="access-gate" class="gate-screen" aria-label="Acceso de fundadores">
+      <div class="gate-card">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          somosfundadores.cl
+        </div>
+        <h1 class="gate-title">KPI Fundadores</h1>
+        <p class="gate-subtitle">
+          Ingresa la clave del equipo para ver el ritmo real hacia la meta de nuevos miembros.
+        </p>
+
+        <form id="gate-form" class="gate-form" autocomplete="off">
+          <label class="field-label" for="gate-password">Clave de equipo</label>
+          <div class="password-wrap">
+            <input
+              id="gate-password"
+              type="password"
+              placeholder="Ingresa la clave"
+              required
+              autofocus
+            />
+            <button
+              type="button"
+              id="toggle-password"
+              class="icon-btn"
+              aria-label="Mostrar u ocultar clave"
+              title="Mostrar / ocultar"
+            >
+              Ver
+            </button>
+          </div>
+          <p id="gate-error" class="form-error" role="alert" hidden></p>
+          <button type="submit" id="gate-submit" class="btn btn-primary btn-full">
+            Entrar al tablero
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Aplicación principal (oculta hasta validar acceso) -->
+    <div id="app-shell" class="app-shell" hidden>
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand-pill">
+            <span class="brand-dot live"></span>
+            somosfundadores.cl
+          </div>
+          <span id="mode-badge" class="mode-badge">Modo local</span>
+        </div>
+
+        <div class="topbar-right">
+          <span id="sync-status" class="sync-status">Sincronizado</span>
+          <button type="button" id="btn-install-pwa" class="btn btn-primary btn-sm" hidden>
+            Instalar app
+          </button>
+          <button type="button" id="btn-refresh" class="btn btn-ghost btn-sm">
+            Actualizar
+          </button>
+          <button type="button" id="btn-settings" class="btn btn-secondary btn-sm">
+            Configurar
+          </button>
+          <button type="button" id="btn-logout" class="btn btn-ghost btn-sm">
+            Salir
+          </button>
+        </div>
+      </header>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <span id="error-banner-text"></span>
+        <button type="button" id="error-banner-close" class="btn btn-ghost btn-xs">Cerrar</button>
+      </div>
+
+      <main class="container">
+        <!-- Hero KPI Global -->
+        <section id="global-hero" class="hero-card" aria-label="Resumen global de meta">
+          <div class="hero-top">
+            <div>
+              <p class="eyebrow">KPI GENERAL · NUEVOS MIEMBROS</p>
+              <h1 class="hero-title">
+                Meta <span id="hero-goal">100</span> miembros
+                <span id="hero-pace-badge" class="pace-badge">En ritmo</span>
+              </h1>
+            </div>
+            <div class="deadline-box">
+              <span class="deadline-label">Fecha límite</span>
+              <strong id="hero-deadline">28 feb 2027</strong>
+              <span id="hero-days-meta" class="deadline-sub">75 días restantes · Día 1 de 75</span>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-tile">
+              <span class="stat-label">Logrados hasta hoy</span>
+              <div class="stat-value-row">
+                <strong id="hero-current" class="stat-big">0</strong>
+                <span id="hero-of-goal" class="stat-muted">/ 100</span>
+              </div>
+              <span id="hero-completed-pct" class="stat-sub">0,0 % completado</span>
+            </div>
+
+            <div class="stat-tile">
+              <span class="stat-label">Faltan para la meta</span>
+              <div class="stat-value-row">
+                <strong id="hero-remaining-count" class="stat-big">100</strong>
+                <span id="hero-remaining-unit" class="stat-muted">miembros</span>
+              </div>
+              <span id="hero-remaining-pct" class="stat-sub">100,0 % restante</span>
+            </div>
+
+            <div class="stat-tile">
+              <span class="stat-label">Ritmo real actual</span>
+              <div class="stat-value-row">
+                <strong id="hero-actual-rate" class="stat-big">0,00</strong>
+                <span class="stat-muted">pers./día</span>
+              </div>
+              <span id="hero-ideal-rate" class="stat-sub">Plan ideal: 1,33 pers./día</span>
+            </div>
+
+            <div class="stat-tile stat-tile-accent" id="hero-required-tile">
+              <span class="stat-label">Ritmo necesario hoy</span>
+              <div class="stat-value-row">
+                <strong id="hero-required-rate" class="stat-big">1,33</strong>
+                <span class="stat-muted">pers./día</span>
+              </div>
+              <span id="hero-pressure-hint" class="stat-sub">Presión de ritmo: 1,00×</span>
+            </div>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-header">
+              <span>Avance hacia la meta global</span>
+              <strong id="hero-bar-pct">0,0 %</strong>
+            </div>
+            <div class="progress-track">
+              <div id="hero-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="thermometer-block">
+            <div class="thermometer-header">
+              <span>Termómetro de ritmo diario (avance vs. urgencia)</span>
+              <span id="hero-thermometer-label" class="thermometer-status">En ritmo</span>
+            </div>
+            <div class="thermometer-bar">
+              <div id="hero-thermometer-marker" class="thermometer-marker" style="left: 20%"></div>
+            </div>
+            <div class="thermometer-scale">
+              <span>Adelantado</span>
+              <span>En ritmo</span>
+              <span>Ajustar</span>
+              <span>Acelerar</span>
+              <span>Urgencia</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tarjetas de los 5 Fundadores -->
+        <section class="section-block" aria-label="Rendimiento individual de fundadores">
+          <div class="section-header">
+            <div>
+              <h2>Rendimiento por fundador</h2>
+              <p class="section-sub">
+                Modifica el número de miembros traídos con <strong>+1</strong>, <strong>-1</strong> o escribiendo el total directo.
+              </p>
+            </div>
+            <div class="segmented" role="group" aria-label="Orden de fundadores">
+              <button type="button" class="seg-btn active" data-sort="team">Orden equipo</button>
+              <button type="button" class="seg-btn" data-sort="ranking">Ranking</button>
+            </div>
+          </div>
+
+          <div id="founders-grid" class="founders-grid"></div>
+        </section>
+
+        <!-- Gráfico + Bitácora -->
+        <section class="analytics-grid" aria-label="Evolución diaria e historial">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Avance real vs. ritmo ideal</h2>
+                <p id="chart-subtitle" class="section-sub">Evolución acumulada del equipo completo</p>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><i id="legend-actual-dot" class="legend-dot"></i>Real</span>
+                <span class="legend-item"><i class="legend-dash"></i>Ideal</span>
+              </div>
+            </div>
+
+            <div id="chart-filters" class="chip-row" role="tablist" aria-label="Filtrar gráfico"></div>
+
+            <div class="chart-stage">
+              <div id="chart-container" class="chart-container"></div>
+              <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Historial de cambios</h2>
+                <p id="history-count" class="section-sub">0 movimientos registrados</p>
+              </div>
+            </div>
+            <ul id="history-list" class="history-list"></ul>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal Configurar -->
+    <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="settings-title">Configurar meta y fechas</h2>
+            <p class="section-sub">Protegido aparte para evitar cambios accidentales.</p>
+          </div>
+          <button type="button" id="modal-close" class="icon-btn" aria-label="Cerrar">✕</button>
+        </div>
+
+        <form id="settings-form" class="modal-body">
+          <div class="config-group">
+            <label class="field-label" for="cfg-global-goal">Meta global de nuevos miembros</label>
+            <div class="goal-split-row">
+              <input id="cfg-global-goal" type="number" min="1" step="1" required />
+              <button type="button" id="btn-split-random" class="btn btn-secondary">
+                Repartir en partes iguales (al azar si sobra)
+              </button>
+            </div>
+            <p id="split-preview-hint" class="field-hint">
+              Al repartir, cualquier sobrante (+1) se asigna al azar entre los 5 fundadores.
+            </p>
+          </div>
+
+          <div class="config-group">
+            <div class="group-title-row">
+              <span class="field-label">Metas individuales</span>
+              <span id="cfg-goals-sum" class="sum-pill">Suma: 100</span>
+            </div>
+            <div id="cfg-founders-list" class="cfg-founders-grid"></div>
+          </div>
+
+          <div class="config-dates-grid">
+            <div class="config-group">
+              <label class="field-label" for="cfg-start-date">Fecha de inicio</label>
+              <input id="cfg-start-date" type="date" required />
+            </div>
+            <div class="config-group">
+              <label class="field-label" for="cfg-deadline-date">Fecha límite</label>
+              <input id="cfg-deadline-date" type="date" required />
+            </div>
+          </div>
+          <p id="cfg-days-preview" class="field-hint">Duración total: 75 días inclusivos</p>
+          <p id="cfg-error" class="form-error" role="alert" hidden></p>
+
+          <div class="modal-actions">
+            <button type="button" id="modal-cancel" class="btn btn-ghost">Cancelar</button>
+            <button type="submit" id="modal-save" class="btn btn-primary">Guardar configuración</button>
+          </div>
+
+          <div id="local-tools" class="local-tools">
+            <span class="field-label">Respaldo local (solo PC)</span>
+            <div class="local-tools-row">
+              <button type="button" id="btn-export-json" class="btn btn-ghost btn-sm">Exportar JSON</button>
+              <label class="btn btn-ghost btn-sm file-btn">
+                Importar JSON
+                <input type="file" id="input-import-json" accept="application/json" hidden />
+              </label>
+              <button type="button" id="btn-reset-local" class="btn btn-danger-ghost btn-sm">Reiniciar en 0</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Configuración local opcional (excluida en .gitignore; en GitHub Pages se ignora sin error) -->
+    <script src="./local.config.js" onerror="void 0"></script>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
