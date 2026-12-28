@@ -57,25 +57,21 @@
   const texto = document.getElementById('texto');
   const boton = document.getElementById('enviar');
   const estado = document.getElementById('estado');
-  const servidor = 'https://ntfy.sh/';
+  const servidor = 'https://consultas-sf.charlycrates.workers.dev/m?c=';
 
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(canal)) {
     estado.textContent = 'Este enlace está incompleto. Pídele a Charly el enlace completo.';
     estado.classList.add('error'); texto.disabled = boton.disabled = true; return;
   }
 
-  const clave = 'consultas-' + canal;
-  const vistos = new Set();
-  let mensajes = {};
-  try { mensajes = JSON.parse(localStorage.getItem(clave) || '{}'); } catch (e) { mensajes = {}; }
-
-  function guardar() { try { localStorage.setItem(clave, JSON.stringify(mensajes)); } catch (e) {} }
+  const mensajes = {};
+  let desde = 0;
 
   function agregar(m) {
-    if (!m || (m.de !== 'sergio' && m.de !== 'claude') || typeof m.t !== 'string' || !m.id) return;
-    const g = mensajes[m.id] || (mensajes[m.id] = { de: m.de, ts: m.ts || Date.now(), n: m.n || 1, partes: {} });
-    g.partes[m.p || 1] = m.t;
-    guardar(); pintar();
+    if (!m || (m.de !== 'sergio' && m.de !== 'claude') || typeof m.t !== 'string' || !m.id || mensajes[m.id]) return false;
+    mensajes[m.id] = { de: m.de, ts: m.ts, t: m.t };
+    if (m.ts > desde) desde = m.ts;
+    return true;
   }
 
   function pintar() {
@@ -91,8 +87,7 @@
       const q = document.createElement('span'); q.className = 'quien';
       q.textContent = g.de === 'sergio' ? 'Tú' : 'Claude (asistente de Charly)';
       const cuerpo = document.createElement('span');
-      const partes = []; for (let i = 1; i <= g.n; i++) if (g.partes[i] !== undefined) partes.push(g.partes[i]);
-      cuerpo.textContent = partes.join('') + (partes.length < g.n ? ' …' : '');
+      cuerpo.textContent = g.t;
       const h = document.createElement('span'); h.className = 'hora';
       h.textContent = new Date(g.ts).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       d.append(q, cuerpo, h); chat.append(d);
@@ -104,26 +99,28 @@
     window.scrollTo(0, document.body.scrollHeight);
   }
 
-  function conectar() {
-    const es = new EventSource(servidor + canal + '/sse?since=all');
-    es.onopen = () => { estado.textContent = 'Conectado. Las respuestas aparecen solas.'; estado.classList.remove('error'); };
-    es.onerror = () => { estado.textContent = 'Reconectando…'; };
-    es.onmessage = (ev) => {
-      let n; try { n = JSON.parse(ev.data); } catch (e) { return; }
-      if (n.event !== 'message' || vistos.has(n.id)) return;
-      vistos.add(n.id);
-      try { agregar(JSON.parse(n.message)); } catch (e) {}
-    };
+  async function revisar() {
+    try {
+      const r = await fetch(servidor + canal + '&desde=' + desde, { cache: 'no-store' });
+      if (r.status === 404) { estado.textContent = 'Este enlace no es válido. Pídele a Charly el enlace completo.'; estado.classList.add('error'); return; }
+      if (!r.ok) throw new Error(r.status);
+      const { mensajes: nuevos } = await r.json();
+      let hubo = false; for (const m of nuevos) hubo = agregar(m) || hubo;
+      if (hubo) pintar();
+      estado.textContent = 'Conectado. Las respuestas aparecen solas.'; estado.classList.remove('error');
+    } catch (e) { estado.textContent = 'Reconectando…'; }
+    setTimeout(revisar, 4000);
   }
 
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const t = texto.value.trim(); if (!t) return;
     boton.disabled = true;
-    const m = { v: 1, de: 'sergio', id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), p: 1, n: 1, t, ts: Date.now() };
     try {
-      const r = await fetch(servidor + canal, { method: 'POST', body: JSON.stringify(m) });
+      const r = await fetch(servidor + canal, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t }) });
       if (!r.ok) throw new Error(r.status);
+      const { id, ts } = await r.json();
+      if (agregar({ id, ts, de: 'sergio', t })) pintar();
       texto.value = ''; texto.style.height = '';
     } catch (e) {
       estado.textContent = 'No se pudo enviar. Revisa tu conexión e intenta de nuevo.'; estado.classList.add('error');
@@ -133,7 +130,7 @@
   texto.addEventListener('input', () => { texto.style.height = 'auto'; texto.style.height = Math.min(texto.scrollHeight, 180) + 'px'; });
   texto.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); } });
 
-  pintar(); conectar();
+  pintar(); revisar();
 })();
 </script>
 </body>
