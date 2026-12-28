@@ -137,7 +137,9 @@
       h.textContent = new Date(m.ts).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       d.append(cuerpo, h); chat.append(d);
     }
-    const pendientes = [...new Set(lista.filter(m => m.de !== 'Claude' && !respondidas.has(m.id)).map(m => m.de === yo ? 'ti' : m.de))];
+    // Respondida: Claude la citó, o le escribió después a esa persona (las respuestas anteriores al login no citan)
+    const respondida = (q) => respondidas.has(q.id) || lista.some(c => c.de === 'Claude' && c.para === q.de && c.ts > q.ts);
+    const pendientes = [...new Set(lista.filter(m => m.de !== 'Claude' && !respondida(m)).map(m => m.de === yo ? 'ti' : m.de))];
     if (pendientes.length) {
       const e = document.createElement('div'); e.className = 'escribiendo';
       e.textContent = 'Claude está preparando la respuesta para ' + pendientes.join(' y ') + '…'; chat.append(e);
