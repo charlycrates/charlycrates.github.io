@@ -7,71 +7,107 @@
 <meta name="referrer" content="no-referrer">
 <title>Consultas · Somos Fundadores</title>
 <style>
-  :root { --fondo:#f4f6f3; --tarjeta:#ffffff; --tinta:#1d2b24; --suave:#5d6b64; --verde:#0b8a62; --verde-claro:#e3f3ec; --borde:#dfe5e1; }
+  :root { --fondo:#f4f6f3; --tarjeta:#ffffff; --tinta:#1d2b24; --suave:#5d6b64; --verde:#0b8a62; --verde-claro:#e3f3ec; --borde:#dfe5e1; --otro:#eef1f7; }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fondo); color:var(--tinta); }
   .app { max-width:760px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:0 16px; }
   header { display:flex; gap:14px; align-items:center; padding:22px 0 16px; border-bottom:1px solid var(--borde); }
   .logo { flex:none; width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#0b8a62,#087552); color:#fff; display:grid; place-items:center; font-weight:700; letter-spacing:.5px; }
+  .titulo { flex:1; }
   h1 { font-size:1.15rem; margin:0 0 3px; }
   .sub { margin:0; color:var(--suave); font-size:.88rem; line-height:1.4; }
+  .sesion { font-size:.8rem; color:var(--suave); text-align:right; white-space:nowrap; }
+  .sesion button { background:none; color:var(--verde); padding:2px 0; font-size:.8rem; text-decoration:underline; }
+  .entrar { margin:auto; width:100%; max-width:360px; background:var(--tarjeta); border:1px solid var(--borde); border-radius:18px; padding:26px; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+  .entrar h2 { margin:0 0 6px; font-size:1.05rem; }
+  .entrar p { margin:0 0 16px; color:var(--suave); font-size:.9rem; line-height:1.45; }
+  .entrar input { width:100%; font:inherit; font-size:1.05rem; letter-spacing:1px; text-transform:uppercase; padding:12px 13px; border:1px solid var(--borde); border-radius:12px; margin-bottom:12px; }
+  .entrar input:focus { outline:2px solid var(--verde-claro); border-color:var(--verde); }
+  .entrar button { width:100%; }
   #chat { flex:1; padding:20px 0; display:flex; flex-direction:column; gap:12px; }
-  .vacio { margin:auto; text-align:center; color:var(--suave); max-width:420px; line-height:1.5; font-size:.95rem; }
+  .vacio { margin:auto; text-align:center; color:var(--suave); max-width:430px; line-height:1.5; font-size:.95rem; }
   .msg { max-width:85%; padding:11px 14px; border-radius:16px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.96rem; box-shadow:0 1px 2px rgba(0,0,0,.05); }
-  .msg .quien { display:block; font-size:.74rem; font-weight:600; margin-bottom:3px; opacity:.75; }
-  .msg .hora { display:block; font-size:.7rem; margin-top:5px; opacity:.6; text-align:right; }
-  .sergio { align-self:flex-end; background:var(--verde); color:#fff; border-bottom-right-radius:5px; }
+  .quien { display:block; font-size:.74rem; font-weight:600; margin-bottom:3px; opacity:.8; }
+  .cita { display:block; font-size:.8rem; margin:2px 0 7px; padding:5px 9px; border-left:3px solid var(--verde); background:var(--verde-claro); border-radius:6px; color:var(--suave); white-space:normal; }
+  .hora { display:block; font-size:.7rem; margin-top:5px; opacity:.6; text-align:right; }
+  .mio { align-self:flex-end; background:var(--verde); color:#fff; border-bottom-right-radius:5px; }
+  .otro { align-self:flex-end; background:var(--otro); border:1px solid var(--borde); border-bottom-right-radius:5px; }
   .claude { align-self:flex-start; background:var(--tarjeta); border:1px solid var(--borde); border-bottom-left-radius:5px; }
+  .claude.para-mi { border-color:var(--verde); }
   .escribiendo { align-self:flex-start; color:var(--suave); font-size:.85rem; font-style:italic; padding:4px 6px; }
-  form { position:sticky; bottom:0; background:var(--fondo); padding:12px 0 8px; display:flex; gap:10px; align-items:flex-end; border-top:1px solid var(--borde); }
+  form.enviar { position:sticky; bottom:0; background:var(--fondo); padding:12px 0 8px; display:flex; gap:10px; align-items:flex-end; border-top:1px solid var(--borde); }
   textarea { flex:1; resize:none; font:inherit; padding:11px 13px; border:1px solid var(--borde); border-radius:14px; background:#fff; min-height:46px; max-height:180px; }
   textarea:focus { outline:2px solid var(--verde-claro); border-color:var(--verde); }
   button { font:inherit; font-weight:600; border:0; border-radius:14px; padding:12px 18px; background:var(--verde); color:#fff; cursor:pointer; }
   button:disabled { opacity:.5; cursor:default; }
-  .estado { margin:0 0 14px; font-size:.78rem; color:var(--suave); text-align:center; }
+  .estado { margin:0 0 14px; font-size:.78rem; color:var(--suave); text-align:center; min-height:1em; }
   .error { color:#b42318; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main class="app">
   <header>
     <div class="logo">SF</div>
-    <div>
+    <div class="titulo">
       <h1>Consultas sobre Somos Fundadores</h1>
       <p class="sub">Responde Claude, el asistente con IA de Charly. Es para preguntas sobre el proyecto; lo que requiera una decisión lo confirma Charly.</p>
     </div>
+    <div class="sesion" id="sesion" hidden><span id="nombre"></span><br><button id="salir" type="button">Salir</button></div>
   </header>
-  <section id="chat" aria-live="polite"></section>
-  <form id="form">
-    <textarea id="texto" rows="1" maxlength="1500" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta"></textarea>
+
+  <form class="entrar" id="entrar" hidden>
+    <h2>Entrar</h2>
+    <p>Escribe tu código de acceso personal. Te lo da Charly.</p>
+    <input id="codigo" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Código de acceso">
+    <button type="submit">Entrar</button>
+  </form>
+
+  <section id="chat" aria-live="polite" hidden></section>
+  <form class="enviar" id="form" hidden>
+    <textarea id="texto" rows="1" maxlength="2000" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta"></textarea>
     <button id="enviar" type="submit">Enviar</button>
   </form>
-  <p id="estado" class="estado">Conectando…</p>
+  <p id="estado" class="estado"></p>
 </main>
 <script>
 (() => {
-  const canal = location.hash.slice(1);
-  const chat = document.getElementById('chat');
-  const form = document.getElementById('form');
-  const texto = document.getElementById('texto');
-  const boton = document.getElementById('enviar');
-  const estado = document.getElementById('estado');
-  const servidor = 'https://consultas-sf.charlycrates.workers.dev/m?c=';
+  const API = 'https://consultas-sf.charlycrates.workers.dev';
+  const $ = (id) => document.getElementById(id);
+  const chat = $('chat'), form = $('form'), texto = $('texto'), boton = $('enviar'), estado = $('estado');
+  let codigo = localStorage.getItem('consultas-codigo') || '';
+  let yo = '', desde = 0, timer = null;
+  const mensajes = {};
 
-  if (!/^[A-Za-z0-9_-]{20,64}$/.test(canal)) {
-    estado.textContent = 'Este enlace está incompleto. Pídele a Charly el enlace completo.';
-    estado.classList.add('error'); texto.disabled = boton.disabled = true; return;
+  if (location.hash) history.replaceState(null, '', location.pathname); // los enlaces antiguos traían una llave en la dirección
+
+  const avisar = (t, err) => { estado.textContent = t; estado.classList.toggle('error', !!err); };
+  const pedir = (ruta, op = {}) => fetch(API + ruta, { ...op, cache: 'no-store', headers: { ...(op.headers || {}), Authorization: 'Bearer ' + codigo } });
+
+  function mostrarEntrar(msg) {
+    clearTimeout(timer); yo = ''; desde = 0; for (const k in mensajes) delete mensajes[k];
+    $('entrar').hidden = false; chat.hidden = form.hidden = $('sesion').hidden = true;
+    avisar(msg || '', !!msg); $('codigo').focus();
   }
 
-  const mensajes = {};
-  let desde = 0;
+  async function entrar(c) {
+    codigo = c.trim().toUpperCase();
+    try {
+      const r = await pedir('/yo');
+      if (r.status === 401) { localStorage.removeItem('consultas-codigo'); return mostrarEntrar('Ese código no es válido.'); }
+      if (!r.ok) throw new Error(r.status);
+      yo = (await r.json()).nombre;
+      localStorage.setItem('consultas-codigo', codigo);
+      $('nombre').textContent = 'Hola, ' + yo; $('entrar').hidden = true;
+      chat.hidden = form.hidden = $('sesion').hidden = false;
+      pintar(); revisar(); texto.focus();
+    } catch (e) { mostrarEntrar('No se pudo conectar. Intenta de nuevo en un momento.'); }
+  }
 
   function agregar(m) {
-    if (!m || (m.de !== 'sergio' && m.de !== 'claude') || typeof m.t !== 'string' || !m.id || mensajes[m.id]) return false;
-    mensajes[m.id] = { de: m.de, ts: m.ts, t: m.t };
-    if (m.ts > desde) desde = m.ts;
-    return true;
+    if (!m || !m.id || mensajes[m.id] || typeof m.t !== 'string' || typeof m.de !== 'string') return false;
+    mensajes[m.id] = m; return true;
   }
 
   function pintar() {
@@ -82,34 +118,46 @@
       v.textContent = 'Escribe abajo lo que quieras saber del proyecto: los PR, las decisiones, cómo funciona algo. La respuesta aparece aquí en uno o dos minutos.';
       chat.append(v); return;
     }
-    for (const g of lista) {
-      const d = document.createElement('div'); d.className = 'msg ' + g.de;
+    const respondidas = new Set(lista.filter(m => m.de === 'Claude' && m.resp).map(m => m.resp));
+    for (const m of lista) {
+      const d = document.createElement('div');
       const q = document.createElement('span'); q.className = 'quien';
-      q.textContent = g.de === 'sergio' ? 'Tú' : 'Claude (asistente de Charly)';
-      const cuerpo = document.createElement('span');
-      cuerpo.textContent = g.t;
+      if (m.de === 'Claude') {
+        d.className = 'msg claude' + (m.para === yo ? ' para-mi' : '');
+        q.textContent = 'Claude → para ' + (m.para === yo ? 'ti' : (m.para || 'todos'));
+        d.append(q);
+        const orig = m.resp && mensajes[m.resp];
+        if (orig) { const c = document.createElement('span'); c.className = 'cita'; c.textContent = (orig.de === yo ? 'Tu pregunta' : orig.de) + ': ' + (orig.t.length > 110 ? orig.t.slice(0, 110) + '…' : orig.t); d.append(c); }
+      } else {
+        d.className = 'msg ' + (m.de === yo ? 'mio' : 'otro');
+        q.textContent = m.de === yo ? 'Tú' : m.de; d.append(q);
+      }
+      const cuerpo = document.createElement('span'); cuerpo.textContent = m.t;
       const h = document.createElement('span'); h.className = 'hora';
-      h.textContent = new Date(g.ts).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      d.append(q, cuerpo, h); chat.append(d);
+      h.textContent = new Date(m.ts).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      d.append(cuerpo, h); chat.append(d);
     }
-    if (lista[lista.length - 1].de === 'sergio') {
+    const pendientes = [...new Set(lista.filter(m => m.de !== 'Claude' && !respondidas.has(m.id)).map(m => m.de === yo ? 'ti' : m.de))];
+    if (pendientes.length) {
       const e = document.createElement('div'); e.className = 'escribiendo';
-      e.textContent = 'Claude está preparando la respuesta…'; chat.append(e);
+      e.textContent = 'Claude está preparando la respuesta para ' + pendientes.join(' y ') + '…'; chat.append(e);
     }
     window.scrollTo(0, document.body.scrollHeight);
   }
 
   async function revisar() {
+    clearTimeout(timer);
     try {
-      const r = await fetch(servidor + canal + '&desde=' + desde, { cache: 'no-store' });
-      if (r.status === 404) { estado.textContent = 'Este enlace no es válido. Pídele a Charly el enlace completo.'; estado.classList.add('error'); return; }
+      // Se repasan los últimos 15 s: dos mensajes casi simultáneos pueden guardarse en otro orden del que se leen
+      const r = await pedir('/m?desde=' + Math.max(0, desde - 15000));
+      if (r.status === 401) return mostrarEntrar('Tu sesión ya no es válida. Vuelve a escribir tu código.');
       if (!r.ok) throw new Error(r.status);
-      const { mensajes: nuevos } = await r.json();
-      let hubo = false; for (const m of nuevos) hubo = agregar(m) || hubo;
+      let hubo = false;
+      for (const m of (await r.json()).mensajes) { hubo = agregar(m) || hubo; if (m.ts > desde) desde = m.ts; }
       if (hubo) pintar();
-      estado.textContent = 'Conectado. Las respuestas aparecen solas.'; estado.classList.remove('error');
-    } catch (e) { estado.textContent = 'Reconectando…'; }
-    setTimeout(revisar, 4000);
+      avisar('Conectado. Las respuestas aparecen solas.');
+    } catch (e) { avisar('Reconectando…'); }
+    timer = setTimeout(revisar, 4000);
   }
 
   form.addEventListener('submit', async (ev) => {
@@ -117,20 +165,22 @@
     const t = texto.value.trim(); if (!t) return;
     boton.disabled = true;
     try {
-      const r = await fetch(servidor + canal, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t }) });
+      const r = await pedir('/m', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t }) });
+      if (r.status === 429) { avisar('Enviaste muchos mensajes seguidos. Espera unos minutos.', true); return; }
       if (!r.ok) throw new Error(r.status);
       const { id, ts } = await r.json();
-      if (agregar({ id, ts, de: 'sergio', t })) pintar();
+      if (agregar({ id, ts, de: yo, t })) pintar();
       texto.value = ''; texto.style.height = '';
-    } catch (e) {
-      estado.textContent = 'No se pudo enviar. Revisa tu conexión e intenta de nuevo.'; estado.classList.add('error');
-    } finally { boton.disabled = false; texto.focus(); }
+    } catch (e) { avisar('No se pudo enviar. Revisa tu conexión e intenta de nuevo.', true); }
+    finally { boton.disabled = false; texto.focus(); }
   });
 
+  $('entrar').addEventListener('submit', (ev) => { ev.preventDefault(); entrar($('codigo').value); });
+  $('salir').addEventListener('click', () => { localStorage.removeItem('consultas-codigo'); codigo = ''; mostrarEntrar(); });
   texto.addEventListener('input', () => { texto.style.height = 'auto'; texto.style.height = Math.min(texto.scrollHeight, 180) + 'px'; });
   texto.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); } });
 
-  pintar(); revisar();
+  if (codigo) entrar(codigo); else mostrarEntrar();
 })();
 </script>
 </body>
